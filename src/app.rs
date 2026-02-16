@@ -81,6 +81,9 @@ pub fn App() -> Html {
     )
 }
 
+/*
+ * Keyboard driver hook
+ */
 #[hook]
 fn use_keyboard_driver(dispatcher: UseReducerHandle<AppState>) {
     use_effect(move || {
