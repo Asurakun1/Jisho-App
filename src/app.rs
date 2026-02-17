@@ -1,6 +1,6 @@
 use crate::{
     action::Action,
-    components::exit::{Exit, EXIT_MENU},
+    components::exit::{Exit, ExitOptions, EXIT_MENU},
     main_window::{MainWindow, Menu, MENU},
     state::AppState,
 };
@@ -20,7 +20,7 @@ extern "C" {
 #[component]
 pub fn App() -> Html {
     let app_state = use_reducer(|| AppState {
-        active_view: crate::state::ViewState::ExitConfirmation,
+        active_view: crate::state::ViewState::MainMenu,
         selection_index: 0,
         exit_requested: false,
     });
@@ -29,25 +29,8 @@ pub fn App() -> Html {
     use_keyboard_driver(app_state.clone());
 
     //Mouse Driver
-    let on_select = {
-        let dispatcher = app_state.dispatcher();
-        Callback::from(move |item: Menu| {
-            if let Some(index) = MENU.iter().position(|&m| m == item) {
-                dispatcher.dispatch(Action::SetHoverIndex(index));
-                dispatcher.dispatch(Action::Select);
-            }
-        })
-    };
-
-    let on_select_2 = {
-        let dispatcher = app_state.dispatcher();
-        Callback::from(move |item: crate::components::exit::ExitOptions| {
-            if let Some(index) = EXIT_MENU.iter().position(|&m| m == item) {
-                dispatcher.dispatch(Action::SetHoverIndex(index));
-                dispatcher.dispatch(Action::Select);
-            }
-        })
-    };
+    let on_select = create_selection_handler::<Menu>(app_state.dispatcher());
+    let on_select_2 = create_selection_handler::<ExitOptions>(app_state.dispatcher());
 
     /*
      * Side effect handler
@@ -106,5 +89,37 @@ fn use_keyboard_driver(dispatcher: UseReducerHandle<AppState>) {
             }
         });
         move || drop(listener)
+    })
+}
+
+pub trait Selectable: PartialEq + Copy {
+    fn all_options() -> &'static [Self]
+    where
+        Self: Sized;
+
+    fn index(&self) -> usize
+    where
+        Self: Sized + 'static,
+    {
+        Self::all_options()
+            .iter()
+            .position(|s| s == self)
+            .unwrap_or(0)
+    }
+}
+
+/*
+ *
+ * Mouse Click Selection Handler
+ */
+
+fn create_selection_handler<T>(dispatcher: UseReducerDispatcher<AppState>) -> Callback<T>
+where
+    T: Selectable + 'static,
+{
+    Callback::from(move |item: T| {
+        let index = item.index();
+        dispatcher.dispatch(Action::SetHoverIndex(index));
+        dispatcher.dispatch(Action::Select);
     })
 }

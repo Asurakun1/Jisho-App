@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "hello_tauri",
+  "productName": "TerminalJisho",
   "version": "0.1.0",
-  "identifier": "com.ngala.hello-tauri",
+  "identifier": "com.ngala.jisho",
   "build": {
     "beforeDevCommand": "trunk serve",
     "devUrl": "http://localhost:1420",

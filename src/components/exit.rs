@@ -1,4 +1,6 @@
 use yew::prelude::*;
+
+use crate::app::Selectable;
 pub const EXIT_MENU: [ExitOptions; 2] = [ExitOptions::Yes, ExitOptions::No];
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -13,6 +15,15 @@ impl ExitOptions {
             Self::Yes => "Yes - (Space/Enter)",
             Self::No => "No - (Back/Escape)",
         }
+    }
+}
+
+impl Selectable for ExitOptions {
+    fn all_options() -> &'static [Self]
+    where
+        Self: Sized,
+    {
+        &EXIT_MENU
     }
 }
 

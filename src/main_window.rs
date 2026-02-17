@@ -1,5 +1,7 @@
 use yew::prelude::*;
 
+use crate::app::Selectable;
+
 pub const MENU: [Menu; 4] = [Menu::Entry, Menu::Modify, Menu::Search, Menu::Exit];
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -18,6 +20,15 @@ impl Menu {
             Menu::Search => "3. Search（検索）",
             Menu::Exit => "4. Exit（終了）",
         }
+    }
+}
+
+impl Selectable for Menu {
+    fn all_options() -> &'static [Self]
+    where
+        Self: Sized,
+    {
+        &MENU
     }
 }
 
@@ -45,7 +56,6 @@ pub fn MainWindow(props: &MainWindowProps) -> Html {
                             let on_select = props.on_select.clone();
                             Callback::from(move |_| on_select.emit(item))
                         };
-
                         let selection_classes = if is_selected{
                             "bg-green-500 text-black font-bold"
                         }else{
@@ -53,7 +63,6 @@ pub fn MainWindow(props: &MainWindowProps) -> Html {
                         };
                         html!{
                         <div class="pb-[2%] h-[13%]" onclick={on_click}>
-                            // <li class="flex border-2 pl-[2%] items-center h-full noselect" >{item}</li>
                             <li class={classes!("flex", "border-2", "border-green-500", "pl-[2%]", "items-center", "h-full", "noselect", "cursor-pointer", selection_classes)}>{item.label()}</li>
                         </div>
                         }
